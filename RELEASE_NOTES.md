@@ -1,13 +1,8 @@
-## Fewer false CPU alerts
+## Security fix
 
-- **The CPU check reports the average since the previous run.** It used to
-  measure a 200 ms window, so a run that started together with other cron
-  jobs could read 98% on an idle machine and send a Critical alert. On
-  Linux, alertpaca now keeps the CPU time counters from `/proc/stat` in
-  `cpu.json` and reports the average usage since the last run, for example
-  `3% avg over 5m (8 cores)`. Short spikes average out, and a CPU that stays
-  busy between runs still alerts.
-
-- **The 200 ms sample is still the fallback.** It is used on the first run,
-  after a reboot, when the previous run was less than 10 seconds or more
-  than 30 minutes ago, and on macOS.
+- **serde_json updated to 1.0.157.** Older versions could overflow the
+  stack while parsing deeply nested JSON (RUSTSEC-2026-0649,
+  RUSTSEC-2026-0650). alertpaca parses JSON from the Syncthing REST API,
+  the Docker socket, container registry token responses, restic snapshot
+  output and MCP requests on stdin, so a crafted response from any of
+  those could crash a run. Recommended for everyone.
